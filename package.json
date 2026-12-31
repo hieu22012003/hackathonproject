@@ -20,12 +20,12 @@
   },
   "homepage": "https://github.com/hieu22012003/hackathonproject#readme",
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.25.0",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
     "mysql": "^2.18.1",
     "mysql2": "^3.11.0",
     "nodemailer": "^6.9.14",
-    "nodemon": "^3.1.4"
+    "nodemon": "^3.1.4",
+    "pg": "^8.23.1"
   }
 }

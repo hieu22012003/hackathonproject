@@ -51,7 +51,7 @@
     <!-- Script module để nhập và khởi tạo mô hình GenerativeAI -->
     <div id="quiz-container"></div>
     <script type="module">
-        import { askClaude } from "../frontjs/ai.js";
+        import { askGemini } from "../frontjs/ai.js";
 
         let text = ''; // Khai báo biến toàn cục
 
@@ -70,16 +70,16 @@
             const prompt = document.getElementById('prompt').value;
 
             if (num_prompt == 0) {
-                text = await askClaude(prompt);
+                text = await askGemini(prompt);
                 console.log(text);
 
                 num_prompt = 1;
                 prompt_0 = prompt;
                 text_0 = text;
             } else {
-                text = await askClaude(prompt,[
-                    { role: "user", content: prompt_0 },
-                    { role: "assistant", content: text_0 },
+                text = await askGemini(prompt,[
+                    { role: "user", text: prompt_0 },
+                    { role: "model", text: text_0 },
                 ]);
                 console.log(num_prompt);
                 console.log(text_0);

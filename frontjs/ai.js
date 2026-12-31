@@ -8,11 +8,11 @@ const callApi = async (url,body) => {
     })
     const data = await res.json().catch(() => ({}));
     if(!res.ok) throw new Error(data.error || `Lỗi server ${res.status}`);
-    return data.result;
+    return data.text;
 }
 
-// history: [{role: "user" | "assistant", content: "..."}]
-export const askClaude = (message,history = []) => callApi('/api/chat',{message,history});
+// history: [{role: "user" | "model", text: "..."}]
+export const askGemini = (message,history = [],config = {}) =>
+    callApi('/api/gemini',{message,history,config});
 
-// trả về [{subject, class}, {question, answers}, ...]
-export const createQuiz = (message) => callApi('/api/quiz',{message});
+export const askCoze = (message) => callApi('/api/coze',{message});

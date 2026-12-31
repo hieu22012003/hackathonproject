@@ -4,7 +4,7 @@ import { fileURLToPath } from 'url';
 import {findUser,findUserData,addNewData,createUser, findDataId, findColumnPerson}from './backjs/main.js'
 import { percentScore } from './backjs/caculator.js';
 import { sendEmail } from './backjs/email.js';
-import { askClaude, createQuiz } from './backjs/ai.js';
+import { askGemini, askCoze } from './backjs/ai.js';
 const app = express()
 
 const __filename = fileURLToPath(import.meta.url)
@@ -40,33 +40,45 @@ const isText = (value) => typeof value === 'string' && value.trim() !== '';
 
 const sendAI = async (res,ask) => {
     try {
-        res.status(200).send({result: await ask()});
+        res.status(200).send({text: await ask()});
     } catch (error) {
         console.error('AI error:',error.message);
         res.status(502).send({error: error.message});
     }
 }
 
-app.post('/api/chat',(req,res) => {
-    const {message,history = []} = req.body;
+app.post('/api/gemini',(req,res) => {
+    const {message,history = [],config = {}} = req.body;
     const validHistory = Array.isArray(history) &&
-        history.every(item => ['user','assistant'].includes(item?.role) && isText(item.content));
+        history.every(item => ['user','model'].includes(item?.role) && isText(item.text));
     if(!isText(message) || !validHistory){
         return res.status(400).send({error: 'Nội dung gửi lên không hợp lệ'});
     }
-    sendAI(res,() => askClaude(message,history.map(({role,content}) => ({role,content}))));
+    sendAI(res,() => askGemini({message,history,config: config || {}}));
 })
 
-app.post('/api/quiz',(req,res) => {
+app.post('/api/coze',(req,res) => {
     const {message} = req.body;
     if(!isText(message)) return res.status(400).send({error: 'Nội dung gửi lên không hợp lệ'});
-    sendAI(res,() => createQuiz(message));
+    sendAI(res,() => askCoze(message));
 })
 
+
+
+
+// lỗi database chỉ làm hỏng request đó, không làm dừng server
+const safe = (handler) => async (req,res) => {
+    try {
+        await handler(req,res);
+    } catch (error) {
+        console.error('Request error:',error.message);
+        if(!res.headersSent) res.status(500).send({error: 'Lỗi server hoặc database'});
+    }
+}
 
 
 // get request from quiz.html
-app.post('/quiz.html',async (req,res) => {
+app.post('/quiz.html',safe(async (req,res) => {
 
     //get req data
     const userReqBack = req.body.data;
@@ -92,15 +104,16 @@ app.post('/quiz.html',async (req,res) => {
         await createUser(username,password,email);
         checkUser = await findUser(username,password);
 
-        addNewData(checkUser,JSON.stringify(userData),score,totalQues,correctAns,userQues,AI_Res,trueFalse.toString())
+        await addNewData(checkUser,JSON.stringify(userData),score,totalQues,correctAns,userQues,AI_Res,trueFalse.toString())
 
     }else{
 
         // add new databases
-        addNewData(checkUser,JSON.stringify(userData),score,totalQues,correctAns,userQues,AI_Res,trueFalse.toString())
+        await addNewData(checkUser,JSON.stringify(userData),score,totalQues,correctAns,userQues,AI_Res,trueFalse.toString())
     }
 
-})
+    res.status(200).send({saved: true});
+}))
 
 
 
@@ -114,7 +127,7 @@ app.post('/history.html', (req,res) => {
 
 
 //send user data back
-app.get('/history',async (req,res) => {
+app.get('/history',safe(async (req,res) => {
     if(typeof reqDataBack2 == "undefined")return;
     const username = reqDataBack2.username;
     const password = reqDataBack2.password;
@@ -142,7 +155,7 @@ app.get('/history',async (req,res) => {
     //send userdata back
     userData.push({percentScore: scoreByPercent});
     res.status(200).send(userData);
-})
+}))
 
 
 
@@ -153,11 +166,11 @@ app.get('/history.html/:id',async(req,res) => {
 
 
 //get single history id
-app.get('/history.html/:id/singleid', async(req,res) => {
+app.get('/history.html/:id/singleid',safe(async(req,res) => {
     const id = req.params.id
     const data = await findDataId(id);
     res.status(200).send(data)
-})
+}))
 
 
 
