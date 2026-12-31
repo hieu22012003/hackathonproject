@@ -453,11 +453,25 @@ label.answer:hover {
     text-align: right;
 }
 
-.video-frame {
-    width: 100%;
+.video-link {
+    position: relative;
+    display: grid;
+    place-items: center;
     aspect-ratio: 16 / 9;
-    border: 0;
+    overflow: hidden;
+    background: var(--ink);
     border-radius: 12px;
+}
+
+.video-link img {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.video-link .button {
+    position: relative;
 }
 
 /* đồng hồ nhỏ ở trang quiz */

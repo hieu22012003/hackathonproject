@@ -14,8 +14,10 @@ form.addEventListener("submit",async(event) => {
         const {id,text} = await api("/api/video",{url: form.url.value});
         const summary = el("div",{className: "panel"});
         renderText(summary,text);
-        result.append(el("iframe",{className: "video-frame",title: "Video YouTube",allowFullscreen: true,
-            src: `https://www.youtube-nocookie.com/embed/${id}`}),summary);
+        // khung nhúng của YouTube có nơi chỉ hiện màu đen, nên dùng ảnh bìa và mở video ở tab mới
+        result.append(el("a",{className: "video-link",href: `https://www.youtube.com/watch?v=${id}`,target: "_blank",rel: "noopener"},
+            el("img",{src: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,alt: ""}),
+            el("span",{className: "button"},"▶ Xem trên YouTube")),summary);
         setStatus(status);
     } catch (error) {
         setStatus(status,error.message,"error");
