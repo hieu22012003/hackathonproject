@@ -4,6 +4,7 @@ import { fileURLToPath } from 'url';
 import {findUser,findUserData,addNewData,createUser, findDataId, findColumnPerson}from './backjs/main.js'
 import { percentScore } from './backjs/caculator.js';
 import { sendEmail } from './backjs/email.js';
+import { askGemini, askCoze } from './backjs/ai.js';
 const app = express()
 
 const __filename = fileURLToPath(import.meta.url)
@@ -15,7 +16,7 @@ app.use('/css',express.static('./css'))
 app.use('/images',express.static('./images'))
 app.use('/frontjs',express.static('./frontjs'))
 app.use('/Video',express.static('/Video'))
-app.use(express.json());
+app.use(express.json({limit: '2mb'})); // nội dung PDF/Word có thể dài
 
 
 
@@ -24,11 +25,42 @@ app.get(['/','/index.html'],(req,res) => {
     res.sendFile(path.join(__dirname,'public','index.html'));
 })
 
-const htmlFiles = ['/quiz.html','/pomodoro.html','/File_Upload.html','/history.html'];
+const htmlFiles = ['/quiz.html','/pomodoro.html','/File_Upload.html','/history.html','/API_Converstation.html'];
 htmlFiles.forEach((item) => {
     app.get(item,(req,res) => {
         res.sendFile(path.join(__dirname,'public',item.substring(1)));
     })
+})
+
+
+
+
+// AI: trình duyệt gọi qua đây, API key chỉ nằm ở server
+const isText = (value) => typeof value === 'string' && value.trim() !== '';
+
+const sendAI = async (res,ask) => {
+    try {
+        res.status(200).send({text: await ask()});
+    } catch (error) {
+        console.error('AI error:',error.message);
+        res.status(502).send({error: error.message});
+    }
+}
+
+app.post('/api/gemini',(req,res) => {
+    const {message,history = [],config = {}} = req.body;
+    const validHistory = Array.isArray(history) &&
+        history.every(item => ['user','model'].includes(item?.role) && isText(item.text));
+    if(!isText(message) || !validHistory){
+        return res.status(400).send({error: 'Nội dung gửi lên không hợp lệ'});
+    }
+    sendAI(res,() => askGemini({message,history,config: config || {}}));
+})
+
+app.post('/api/coze',(req,res) => {
+    const {message} = req.body;
+    if(!isText(message)) return res.status(400).send({error: 'Nội dung gửi lên không hợp lệ'});
+    sendAI(res,() => askCoze(message));
 })
 
 

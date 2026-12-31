@@ -1,6 +1,6 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
-const API_KEY = "AIzaSyAWEPC945637GjSgW6V0WFtwcoA4f4SmKs"; // Replace with your actual API key
+const API_KEY = ""; // không đặt key ở frontend
 
 const genAI = new GoogleGenerativeAI(API_KEY);
 

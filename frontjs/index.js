@@ -3,7 +3,7 @@ const https = require('https')
 const { execSync: exec } = require('child_process')
 const { Deepgram } = require('@deepgram/sdk')
 const ffmpegStatic = require('ffmpeg-static')
-const deepgram = new Deepgram('b3d52716972828409a3a7c9a305d1955b7cd47fb')
+const deepgram = new Deepgram(process.env.DEEPGRAM_API_KEY)
 
 async function ffmpeg(command) {
     return new Promise((resolve, reject) => {

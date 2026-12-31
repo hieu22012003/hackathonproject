@@ -1,7 +1,5 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
-
-// const API_KEY = "AIzaSyAWEPC945637GjSgW6V0WFtwcoA4f4SmKs";
-const API_KEY = "AIzaSyAWEPC945637GjSgW6V0WFtwcoA4f4SmKs";
+import { askCoze, askGemini } from "./ai.js";
+import { isQuestionCorrect } from "./scoring.js";
 
 let check = localStorage.getItem("check");
 let userQues = "";
@@ -19,9 +17,7 @@ if(check == null){
 
 
 let text,final_s;
-
-const API_URL = "https://api.coze.com/open_api/v2/chat";
-const PSN_TOKEN = "pat_3uiuH6tsaaEHtkmlgmN0jZYIl9zRDUp4OE92JzFTwcITdKKJj7v5z68rjMXcHBEd";
+let shownQuiz; // đề đang hiển thị (đề đầy đủ hoặc chỉ các câu làm lại)
 
 async function run() {
     document.getElementById('loading').innerHTML = `
@@ -65,46 +61,14 @@ async function run() {
     let t = ["Multiple Choice","Multiple Response","True or False"];
     prompt = pre_prompt[t.indexOf(type)];
 
-    const data = {
-        conservation_id: "demo-0",
-        bot_id: "7393345978566885384",
-        user: "demo-user",
-        query: prompt,
-        stream: false
-    };
-
     try {
-        const response = await fetch(API_URL, {
-            method: 'POST',
-            headers: {
-                'Authorization': `Bearer ${PSN_TOKEN}`,
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(data)
-        });
-
-        if (!response.ok) {
-            throw new Error();
-        }
-
-        const responseData = await response.json();
-        
-        if (responseData.messages && responseData.messages.length > 0) {
-            const aiAnswer = responseData.messages.find(message => message.type === "answer");
-            if (aiAnswer) {
-                text = aiAnswer.content;
-                final_s = cleanJsonString(text)
-                console.log(final_s);
-                console.log(typeof text);
-                // console.log(aiAnswer.content);
-                // let temp = cleanJsonString(text);
-                // final_s = temp;
-
-                document.getElementById('loading').innerHTML = "Done!";
-            }
-        }
+        text = await askCoze(prompt);
+        final_s = cleanJsonString(text);
+        if (!final_s) throw new Error("AI trả về dữ liệu không đúng định dạng, hãy thử lại");
+        document.getElementById('loading').innerHTML = "Done!";
     } catch (error) {
         console.error('Error:', error);
+        document.getElementById('loading').textContent = "Lỗi: " + error.message;
     }
     console.log(prompt);
     console.log(final_s);
@@ -118,7 +82,7 @@ async function run() {
     }        
 
 
-    async function postData(score,correctQuestion,totalQuestions,userQues,content,trueFalse){
+    async function postData(quizData,score,correctQuestion,totalQuestions,userQues,content,trueFalse){
         const url = "http://localhost:5500/quiz.html";
         const res = await fetch(url,{
             method: 'POST',
@@ -133,7 +97,7 @@ async function run() {
                         "password":localStorage.getItem("password"),
                         "email": localStorage.getItem('email')
                     },
-                    User_Data: final_s,
+                    User_Data: quizData,
                     User_Score: score,
                     User_Correct: correctQuestion,
                     User_Total: totalQuestions,
@@ -152,6 +116,7 @@ async function run() {
 
 
     function renderQuiz(quizData) {
+        shownQuiz = quizData;
         const type1 = document.getElementById('question-type').value;
         const container = document.getElementById('quiz-container');
         container.innerHTML = ''; // Clear previous quiz content
@@ -319,7 +284,7 @@ async function run() {
                   answerLabel.appendChild(resultText);
               
                   const checkAnswer = () => {
-                    const selectedValue = answersDiv.querySelector(input[name=`quiz${quizIndex}_answer${answerIndex}`],checked).value;
+                    const selectedValue = answersDiv.querySelector(`input[name="quiz${quizIndex}_answer${answerIndex}"]:checked`).value;
                     if ((selectedValue === 'true' && answer.correct) || (selectedValue === 'false' && !answer.correct)) {
                       resultText.textContent = 'Correct!';
                       resultText.classList.remove('correct-text', 'incorrect-text');
@@ -366,11 +331,12 @@ function cleanJsonString(json) {
 
 function scoreQuiz() {
     let correctAndWrong = [];
-    if (!final_s || final_s.length === 0) {
+    if (!shownQuiz || shownQuiz.length === 0) {
         alert("Please generate the quiz first!");
         return;
     }
 
+    const scoredQuiz = shownQuiz; // phần tử 0 là thông tin môn học, câu hỏi bắt đầu từ 1
     const type1 = document.getElementById('question-type').value;
     const allQuizDivs = document.querySelectorAll('.quiz');
     let correctCount = 0;
@@ -388,21 +354,15 @@ function scoreQuiz() {
             }
         });
 
-        let correct = false;
-        if (type1 === "Multiple Response") {
-            const correctAnswers = final_s[quizIndex+1].answers.filter(answer => answer.correct).map((answer, index) => index);
-            correct = correctAnswers.length === selectedAnswers.length && correctAnswers.every(index => selectedAnswers.includes(index));
-        } else {
-            const correctAnswerIndex = final_s[quizIndex+1].answers.findIndex(answer => answer.correct);
-            correct = selectedAnswers.length === 1 && selectedAnswers[0] === correctAnswerIndex;
-        }
+        const question = scoredQuiz[quizIndex+1];
+        const correct = isQuestionCorrect(type1,question.answers,answerInputs);
 
         if (correct) {
             correctCount++;
-            correctAndWrong.push(`{"true": ${selectedAnswers[0]+1}}`)
+            correctAndWrong.push(`{"true": ${(selectedAnswers[0] ?? -1)+1}}`)
         } else {
-            incorrectQuestions.push(final_s[quizIndex]);
-            correctAndWrong.push(`{"false": ${selectedAnswers[0]+1}}`)
+            incorrectQuestions.push(question);
+            correctAndWrong.push(`{"false": ${(selectedAnswers[0] ?? -1)+1}}`)
         }
     });
 
@@ -419,10 +379,6 @@ function scoreQuiz() {
         resultString = `"${arrayString}"`;
         
         let content;
-        const API_KEY = "AIzaSyAWEPC945637GjSgW6V0WFtwcoA4f4SmKs";
-        
-        const genAI = new GoogleGenerativeAI(API_KEY);
-        
         async function run2() {
             document.getElementById('loading').innerHTML = `
             <span>Loading...</span>
@@ -431,17 +387,14 @@ function scoreQuiz() {
             <span class="dot">.</span>
             `;
             
-            // The Gemini 1.5 models are versatile and work with both text-only and multimodal prompts
-            const model = genAI.getGenerativeModel({ model: "gemini-1.5-pro" });
-            const chat = model.startChat({
-                history: [
+            const history = [
                     {
                         role: "user",
-                        parts: [{ text: "Dựa trên các thông tin sau đây, hãy viết một nhận xét về điểm cần cải thiện của học sinh. Hãy khuyến khích học sinh cải thiện điểm yếu của mình. Bài nhận xét nên dài ít nhất 500 từ. Dưới đây là danh sách các câu hỏi và câu trả lời sai của học sinh dưới dạng file JSON" }], 
+                        text: "Dựa trên các thông tin sau đây, hãy viết một nhận xét về điểm cần cải thiện của học sinh. Hãy khuyến khích học sinh cải thiện điểm yếu của mình. Bài nhận xét nên dài ít nhất 500 từ. Dưới đây là danh sách các câu hỏi và câu trả lời sai của học sinh dưới dạng file JSON", 
                     },    
                     {
                         role: "model",
-                        parts: [{ text: `Tôi sẽ nhận xét với tư cách là một giáo viên bộ môn và chỉ nhận xét đúng điểm cần cải thiện không nhận xét gì khác.
+                        text: `Tôi sẽ nhận xét với tư cách là một giáo viên bộ môn và chỉ nhận xét đúng điểm cần cải thiện không nhận xét gì khác.
                             Tôi sẽ:
                             1. Nêu ra những điểm học sinh cần cải thiện.
                             2. Đưa ra lời khuyên dành cho học sinh
@@ -452,25 +405,23 @@ function scoreQuiz() {
                             * Điểm cần cải thiện 2: điểm cần cải thiện
                             * điểm cần cải thiện 3: điểm cần cải thiện
                             * Lời khuyền: đưa ra lời khuyên,
-                            *  xuống hàng thì thêm dấu '\\n'` }],
+                            *  xuống hàng thì thêm dấu '\\n'`,
                         },
-                    ],
-                    generationConfig : {
-                    temperature: 0.8,
-                    topP: 1,
-                    topK: 16,
-                },
-            });
-            
-            const msg = resultString;
-            
-            const result = await chat.sendMessage(msg);
-            const response = await result.response;
-            content = await response.text(); 
+            ];
+
+            try {
+                content = await askGemini(resultString,history,{temperature: 0.8,topP: 1,topK: 16});
+            } catch (error) {
+                // vẫn lưu điểm dù AI không nhận xét được
+                console.error("Error generating feedback:", error);
+                postData(scoredQuiz,score,correctCount,totalQuestions,userQues,"",correctAndWrong);
+                document.getElementById('loading').textContent = "Lỗi: " + error.message;
+                return;
+            }
             // content = content.replaceAll('*','');
             console.log(content);
 
-            postData(score,correctCount,totalQuestions,userQues,content,correctAndWrong);
+            postData(scoredQuiz,score,correctCount,totalQuestions,userQues,content,correctAndWrong);
             
             
             document.getElementById('loading').innerHTML = 'Done';
@@ -480,14 +431,14 @@ function scoreQuiz() {
         
 
         console.log(resultString);
-        renderQuiz(incorrectQuestions);
+        renderQuiz([scoredQuiz[0],...incorrectQuestions]);
         run2()
         const text = "This is a test.";
         
     } else {
 
         alert(`Your score is ${score.toFixed(2)} out of 10.`);
-        postData(score,correctCount,totalQuestions,userQues,"",correctAndWrong);
+        postData(scoredQuiz,score,correctCount,totalQuestions,userQues,"",correctAndWrong);
     }
     
 }

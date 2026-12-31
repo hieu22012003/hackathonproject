@@ -40,21 +40,8 @@
     </form>
     <div id="transcript-result"></div>
 
-    <script type="importmap">
-        {
-          "imports": {
-            "@google/generative-ai": "https://esm.run/@google/generative-ai"
-          }
-        }
-    </script>
 
     <script type = "module">
-        import { GoogleGenerativeAI } from "@google/generative-ai";
-
-        // Access your API key (see "Set up your API key" above)
-        const API_KEY = "AIzaSyAWEPC945637GjSgW6V0WFtwcoA4f4SmKs";
-        const genAI = new GoogleGenerativeAI(API_KEY);
-
         document.addEventListener('DOMContentLoaded', function() {
             const form = document.getElementById('transcript-form');
             form.addEventListener('submit', async function(event) {
@@ -83,30 +70,15 @@
         });
 
         async function run(transcript) {
-            // The Gemini 1.5 models are versatile and work with multi-turn conversations (like chat)
-            const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-
-            const chat = model.startChat({
-                history: [
-                    {
-                        role: "user",
-                        parts: [{ text: "Dựa trên kịch bản YouTube đã phiên âm, hãy tạo một bản tóm tắt về nó. Tóm tắt nên có khoảng 500 từ." }],
-                    },
-                    {
-                        role: "user",
-                        parts: [{ text: transcript }],
-                    },
-                ],
-                generationConfig: {
-                    maxOutputTokens: 500,
-                },
-            });
-
             try {
-                const result = await chat.sendMessage("Hãy tóm tắt văn bản trên");
-                const response = await result.response;
-                const summary = await response.text();
-
+                const response = await fetch('/summarize', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ transcript }),
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error);
+                const summary = data.summary;
                 // Display the summary
                 const summaryDiv = document.getElementById('transcript-result');
                 summaryDiv.innerHTML += `<h2>Summary:</h2><p>${summary}</p>`;
