@@ -25,7 +25,7 @@ app.get(['/','/index.html'],(req,res) => {
     res.sendFile(path.join(__dirname,'public','index.html'));
 })
 
-const htmlFiles = ['/quiz.html','/pomodoro.html','/File_Upload.html','/history.html','/API_Converstation.html'];
+const htmlFiles = ['/quiz.html','/pomodoro.html','/File_Upload.html','/history.html','/calendar.html','/API_Converstation.html'];
 htmlFiles.forEach((item) => {
     app.get(item,(req,res) => {
         res.sendFile(path.join(__dirname,'public',item.substring(1)));
@@ -80,6 +80,7 @@ app.post('/quiz.html',async (req,res) => {
     const score = userReqBack.User_Score;
     const userQues = userReqBack.User_Questions;
     const AI_Res = userReqBack.AI_res;
+    const trueFalse = userReqBack.True_False;
 
 
     console.log(userReqBack);
@@ -92,10 +93,12 @@ app.post('/quiz.html',async (req,res) => {
         await createUser(username,password,email);
         checkUser = await findUser(username,password);
 
-        addNewData(checkUser,JSON.stringify(userData),score,totalQues,correctAns,userQues,AI_Res)
+        addNewData(checkUser,JSON.stringify(userData),score,totalQues,correctAns,userQues,AI_Res,trueFalse.toString())
 
     }else{
-        addNewData(checkUser,JSON.stringify(userData),score,totalQues,correctAns,userQues,AI_Res)
+
+        // add new databases
+        addNewData(checkUser,JSON.stringify(userData),score,totalQues,correctAns,userQues,AI_Res,trueFalse.toString())
     }
 
 })
@@ -144,13 +147,18 @@ app.get('/history',async (req,res) => {
 
 
 
-//get single history id
 app.get('/history.html/:id',async(req,res) => {
-   const id = req.params.id
-   const responseData = await findDataId(id);
-   res.status(200).send(responseData)
+    res.status(200).sendFile(path.join(__dirname,'public','history_render.html'))
+    
 })
 
+
+//get single history id
+app.get('/history.html/:id/singleid', async(req,res) => {
+    const id = req.params.id
+    const data = await findDataId(id);
+    res.status(200).send(data)
+})
 
 
 
