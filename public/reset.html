@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đặt mật khẩu mới | GAE</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Be+Vietnam+Pro:400,500,700&display=swap">
+    <link rel="stylesheet" href="/css/style_login.css">
+</head>
+
+<body>
+    <main>
+        <a href="/index.html"><img src="/images/hs.png" alt="Về trang chủ Gen AI Edu" width="167" height="89"></a>
+        <h1>Đặt mật khẩu mới</h1>
+
+        <form id="reset-form">
+            <div>
+                <label for="password">Mật khẩu mới</label>
+                <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" aria-describedby="password-hint" required>
+                <p id="password-hint">Ít nhất 8 ký tự</p>
+            </div>
+            <div>
+                <label for="confirm">Nhập lại mật khẩu mới</label>
+                <input id="confirm" name="confirm" type="password" autocomplete="new-password" maxlength="128" required>
+            </div>
+            <p id="message" role="status"></p>
+            <button id="submit" type="submit">Lưu mật khẩu</button>
+        </form>
+
+        <p class="switch"><a href="/login.html">Về trang đăng nhập</a></p>
+    </main>
+    <script type="module" src="/frontjs/reset.js"></script>
+</body>
+
+</html>

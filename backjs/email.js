@@ -1,19 +1,39 @@
-import { text } from 'express';
 import nodemailer from 'nodemailer'
 
+const canSendEmail = () => Boolean(process.env.EMAIL_USER && process.env.APP_PASS);
+
+// mặc định dùng Gmail, đặt SMTP_HOST và SMTP_PORT nếu dùng dịch vụ khác
+const createTransport = () => nodemailer.createTransport({
+    ...(process.env.SMTP_HOST
+        ? {host: process.env.SMTP_HOST,port: Number(process.env.SMTP_PORT) || 587}
+        : {service: 'gmail'}),
+    auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.APP_PASS
+    }
+})
+
+const sendResetEmail = async(to,username,link) => {
+    await createTransport().sendMail({
+        from: {name: 'Gen AI Edu',address: process.env.EMAIL_USER},
+        to,
+        subject: 'Đặt lại mật khẩu Gen AI Edu',
+        text: `Chào ${username},
+
+Mở link sau để đặt mật khẩu mới (hết hạn sau 30 phút, chỉ dùng được một lần):
+${link}
+
+Nếu bạn không yêu cầu, hãy bỏ qua email này. Mật khẩu của bạn vẫn giữ nguyên.
+
+Gen AI Edu`
+    });
+}
+
 const sendEmail = async(Email) => {
-    let send = nodemailer.createTransport({
-        service: 'gmail',
-        port: 587,
-        secure: false,
-        auth: {
-            user: process.env.EMAIL_USER,
-            pass: process.env.APP_PASS
-        }
-    })
+    let send = createTransport()
 
     let mailOption = {
-        from: 'nguyenphong1000000@gmail.com',
+        from: process.env.EMAIL_USER,
         to:  Email,
         subject: `Đừng Quên Thời Gian Học Mỗi Ngày Cùng Gen AI Edu!`,
         text: `Thân gửi bạn,
@@ -35,4 +55,4 @@ Gen AI Edu`
     })
 }
 
-export {sendEmail}
+export {sendEmail,canSendEmail,sendResetEmail}

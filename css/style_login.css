@@ -1,0 +1,125 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px 16px;
+    background: #eef3ff;
+    color: #0E2431;
+    font-family: 'Be Vietnam Pro', sans-serif;
+}
+
+main {
+    width: 100%;
+    max-width: 400px;
+    padding: 28px;
+    background: #fff;
+    border: 1px solid #d5dff7;
+    border-radius: 12px;
+}
+
+main img {
+    display: block;
+    margin: 0 auto 12px;
+    max-width: 100%;
+}
+
+h1 {
+    margin-bottom: 20px;
+    font-size: 26px;
+    text-align: center;
+}
+
+form {
+    display: grid;
+    gap: 16px;
+}
+
+label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 500;
+}
+
+input {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #8a97a8;
+    border-radius: 8px;
+    font: inherit;
+}
+
+input:focus-visible,
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid #9db6fb;
+    outline-offset: 1px;
+}
+
+#password-hint {
+    margin-top: 6px;
+    font-size: 14px;
+    color: #4d5c6b;
+}
+
+#message:not(:empty) {
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #fdecec;
+    color: #a11212;
+    font-size: 15px;
+}
+
+#submit {
+    padding: 12px;
+    border: 0;
+    border-radius: 8px;
+    background: #2f5fe0;
+    color: #fff;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+#submit:hover {
+    background: #244dbb;
+}
+
+#submit:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+main a {
+    color: #2f5fe0;
+    font-weight: 500;
+}
+
+#message.ok {
+    background: #e6f6eb;
+    color: #1c7a3a;
+}
+
+.switch {
+    margin-top: 18px;
+    text-align: center;
+}
+
+#switch {
+    border: 0;
+    padding: 4px;
+    background: none;
+    color: #2f5fe0;
+    font: inherit;
+    font-weight: 500;
+    text-decoration: underline;
+    cursor: pointer;
+}

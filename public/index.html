@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <!-- Website - www.codingnepalweb.com -->
-<html lang="en" dir="ltr">
+<html lang="vi">
 
 <head>
   <meta charset="UTF-8" />
-  <title>🗓️ GAE</title>
+  <title>Gen AI Edu</title>
+  <link rel="icon" href="/images/icon.png">
   <link rel="stylesheet" href="../css/style.css" />
   <!-- Fontawesome CDN Link -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.2/css/all.min.css" />
@@ -19,22 +20,12 @@
   <!-- navgaition menu -->
   <nav>
     <div class="navbar">
-      <div class="logo"><img src="../images/hs.png" width="167" height="89"></div>
+      <div class="logo"><img src="../images/hs.png" width="167" height="89" alt="Gen AI Edu"></div>
       <ul class="menu">
-        <li><a href="index.html">Home</a></li>
-        <li><a href="#about">About</a></li>
-        <li><a href="quiz.html">Quiz</a></li>
-        <li><a href="calendar.html">Calendar</a></li>
-        <li><a href="#contact">Contact</a></li>
         <div class="cancel-btn">
           <i class="fas fa-times"></i>
         </div>
       </ul>
-      <div class="media-icons">
-        <a href="#"><i class="fab fa-facebook-f"></i></a>
-        <a href="#"><i class="fab fa-twitter"></i></a>
-        <a href="#"><i class="fab fa-instagram"></i></a>
-      </div>
     </div>
     <div class="menu-btn">
       <i class="fas fa-bars"></i>
@@ -51,7 +42,7 @@
         <div class="text-four">Đến từ Việt Nam</div>
       </div>
       <div class="button">
-        <button>Bắt đầu!</button>
+        <button onclick="location.href='/quiz.html'">Bắt đầu!</button>
       </div>
     </div>
   </section>
@@ -61,25 +52,20 @@
       <div class="title"><span>Công cụ</span></div>
       <div class="cards">
           <div class="card">
-              <img src="../images/calendar.png" alt="">
-              <!-- <i class="material-icons">calendar_today</i> -->
+              <img src="../images/calendar.png" alt="" loading="lazy">
               <a href="calendar.html" class="button-link">Lên lịch học</a>
           </div>
           <div class="card">
-              <img src="../images/Quiz-test.png" alt="">
-              <!-- <i class="material-icons">edit</i> -->
+              <img src="../images/Quiz-test.png" alt="" loading="lazy">
             <p><a href="quiz.html" class="button-link">Làm Quiz test</a></p> 
           </div>
           <div class="card">
-              <img src="../images/Study-room.png" alt="">
-              <!-- <i class="material-icons">person_pin</i> -->
+              <img src="../images/Study-room.png" alt="" loading="lazy">
               <p><a href="pomodoro.html" class="button-link">Study room</a></p>
           </div>
           <div class="card">
-              <img src="../images/mail.png" alt="">
-              <!-- <i class="material-icons">notifications</i> -->
-              <div class="button-link">Thông báo</div>
-              <p>(In_progress...)</p>
+              <i class="fas fa-comments feature-icon" aria-hidden="true"></i>
+              <p><a href="/API_Converstation.html" class="button-link">Hỏi đáp AI</a></p>
           </div>
       </div>
     </div>
@@ -97,23 +83,23 @@
           </div>
           <div class="show">
             <div class="section_k">
-                <img src="../images/Quiz Test - 1.png" alt="Image 1">
+                <img src="../images/Quiz Test - 1.png" alt="Image 1" loading="lazy">
                 <p><b>Kho dữ liệu SGK</b></p>
                 <p>Tạo câu hỏi nhanh, tiện lợi, đa dạng chủ đề.</p>
             </div>
             <div class="section_k">
-                <img src="../images/Quiz test -2.png" alt="Image 2">
+                <img src="../images/Quiz test -2.png" alt="Image 2" loading="lazy">
                 <p><b>Các dạng câu hỏi</b></p>
                 <p>Nhiều dạng câu hỏi, dễ chọn, dễ làm quen.</p>
             </div>
             <div class="section_k">
-                <img src="../images/Quiztest - 3.png" alt="Image 3">
+                <img src="../images/Quiztest - 3.png" alt="Image 3" loading="lazy">
                 <p><b>Tạo Quiz Test từ file</b></p>
                 <p>Tạo câu hỏi từ file PDF/Word phân tích sẵn.</p>
             </div>
         </div>
       </div>
-      <img src ="../images/1.png" width="1212" height="640">
+      <img src="../images/1.webp" width="1212" height="640" alt="" loading="lazy">
     </div>
   </section>
 
@@ -128,24 +114,24 @@
           </div>
           <div class="show">
             <div class="section_k">
-                <img src="../images/Study room - 1.png" alt="Image 1">
+                <img src="../images/Study room - 1.png" alt="Image 1" loading="lazy">
                 <p><b>Thời gian làm việc</b></p>
                 <p>Tối ưu hóa sự tập trung với phương pháp Pomodoro.</p>
             </div>
             <div class="section_k">
-                <img src="../images/Study room - 2.png" alt="Image 2">
+                <img src="../images/Study room - 2.png" alt="Image 2" loading="lazy">
                 <p><b>Quản lý nghỉ ngơi</b></p>
-                <p>Nhiều dạng câu hỏi, dễ chọn, dễ làm quen.</p>
+                <p>Nghỉ ngắn và nghỉ dài xen kẽ để giữ sức học lâu.</p>
             </div>
             <div class="section_k">
-                <img src="../images/Study room - 3.png" alt="Image 3">
+                <img src="../images/Study room - 3.png" alt="Image 3" loading="lazy">
                 <p><b>Dễ dàng sử dụng</b></p>
                 <p>Giao diện dễ dùng để theo dõi và điều chỉnh thời gian.</p>
             </div>
         </div>
       </div>
       
-      <img src ="../images/2.png" width="1212" height="640">
+      <img src="../images/2.webp" width="1212" height="640" alt="" loading="lazy">
     </div>
   </section>
 
@@ -154,29 +140,29 @@
       <div class="header">
           <div class="headup">
               <div class="title">
-                  <h1>Chatbot hỗ trợ học tập học tập</h1>
+                  <h1>Chatbot hỗ trợ học tập</h1>
                   <p>Được đào tạo từ tất cả sách giáo khoa, giúp học sinh giải đáp mọi thắc mắc một cách hiệu quả.</p>
               </div>
           </div>
           <div class="show">
             <div class="section_k">
-                <img src="../images/Chatbot - 1.png " alt="Image 1">
+                <i class="fas fa-comments feature-icon" aria-hidden="true"></i>
                 <p><b>Kiến thức toàn diện</b></p>
                 <p>Chatbots hiểu biết từ sách giáo khoa, trả lời mọi câu hỏi.</p>
             </div>
             <div class="section_k">
-                <img src="../images/Chatbot - 2.png" alt="Image 2">
+                <i class="fas fa-book-open feature-icon" aria-hidden="true"></i>
                 <p><b>Kiến thức từ Sách Giáo Khoa</b></p>
                 <p>Được tích SGK bậc THPT của bộ giáo dục.</p>
             </div>
             <div class="section_k">
-                <img src="../images/Chatbot - 3.png" alt="Image 3">
+                <i class="fas fa-calendar-alt feature-icon" aria-hidden="true"></i>
                 <p><b>Lịch học thông minh</b></p>
-                <p>Dễ dàng thêm lịch học vào Lịch dùng cá nhân.</p>
+                <p>Tự lập thời khoá biểu riêng, lặp lại hằng tuần.</p>
             </div>
         </div>
       </div>
-      <img src ="../images/4.png" width="1212" height="640">
+      <img src="../images/4.webp" width="1212" height="640" alt="" loading="lazy">
     </div>
   </section>
 
@@ -191,23 +177,23 @@
           </div>
           <div class="show">
             <div class="section_k">
-                <img src="../images/Pomodoro.png" alt="Image 1">
+                <i class="fas fa-chart-line feature-icon" aria-hidden="true"></i>
                 <p><b>Thống kê kết quả</b></p>
                 <p>Theo dõi lịch sử làm bài và đánh giá sự tiến bộ của bạn</p>
             </div>
             <div class="section_k">
-                <img src="../images/Pomodoro (2).png" alt="Image 2">
+                <i class="fas fa-search feature-icon" aria-hidden="true"></i>
                 <p><b>Phân tích chi tiết</b></p>
                 <p>Nhận xét tổng quan từ Gen AI Edu để nhận biết và cải thiện kiến thức.</p>
             </div>
             <div class="section_k">
-                <img src="../images/Pomodoro (3).png" alt="Image 3">
+                <i class="fas fa-graduation-cap feature-icon" aria-hidden="true"></i>
                 <p><b>Hỗ trợ học tập</b></p>
                 <p>Dễ dàng xem lại các câu hỏi sai và củng cố hiểu biết của bạn</p>
             </div>
         </div>
       </div>
-      <img src ="../images/5.png" width="1212" height="640">
+      <img src="../images/5.webp" width="1212" height="640" alt="" loading="lazy">
     </div>
   </section>
 
@@ -222,23 +208,23 @@
           </div>
           <div class="show">
             <div class="section_k">
-                <img src="../images/no1.webp" alt="Image 1">
+                <img src="../images/no1.webp" alt="Image 1" loading="lazy">
                 <p><b>Tăng cường tập trung</b></p>
                 <p>Chia nhỏ công việc thành các khoảng thời gian ngắn.</p>
             </div>
             <div class="section_k">
-                <img src="../images/no2.webp" alt="Image 2">
+                <img src="../images/no2.webp" alt="Image 2" loading="lazy">
                 <p><b>Quản lí nghỉ ngơi</b></p>
                 <p>Nghỉ ngắn giữa các phiên làm việc để duy trì năng lượng</p>
             </div>
             <div class="section_k">
-                <img src="../images/no3.webp" alt="Image 3">
+                <img src="../images/no3.webp" alt="Image 3" loading="lazy">
                 <p><b>Tăng năng suất</b></p>
                 <p>Giúp bạn hoàn thành nhiều nhiệm vụ hơn trong thời gian ngắn.</p>
             </div>
         </div>
       </div>
-      <img src ="../images/3.png" width="1212" height="640">
+      <img src="../images/3.webp" width="1212" height="640" alt="" loading="lazy">
     </div>
   </section>
 
@@ -247,13 +233,13 @@
   <!-- About Section Start -->
   <section class="about" id="about">
     <div class="content">
-      <div class="title"><span>About We</span></div>
+      <div class="title"><span>Về chúng tôi</span></div>
       <div class="about-details">
         <div class="left">
-          <img src="../images/ava.png" alt="" />
+          <img src="../images/ava.webp" alt="" loading="lazy">
         </div>
         <div class="right">
-          <div class="topic">Who are we?</div>
+          <div class="topic">Gen AI Edu là gì?</div>
           <p>
             Gen AI Edu là một nền tảng học tập sử dụng công nghệ Generative AI để tạo ra các bài Quiz Test và hỗ trợ học tập hiệu quả. Với khả năng tạo Quiz Test đa dạng, Gen AI Edu giúp giáo viên và học sinh dễ dàng tạo các bài kiểm tra thật nhanh chóng. Người dùng có thể chuyển đổi tài liệu từ file PDF hoặc Word thành bài kiểm tra, đồng thời cho phép lưu và quản lý các bài kiểm tra đã tạo. Báo cáo lịch sử làm Quiz Test cung cấp những nhận xét tổng quan, giúp người dùng có cái nhìn rõ ràng về tiến trình học tập và luyện tập bài kiểm tra cũ.  Tính năng Study Room kết hợp với đồng hồ Pomodoro giúp người học quản lý thời gian học tập hiệu quả, tăng năng suất và sự tập trung. Ngoài ra, Gen AI Edu còn có chatbot học tập thông minh để giải đáp thắc mắc, giúp học sinh hiểu sâu hơn về bài học và còn có thể tạo lịch học cá nhân hóa bằng AI dựa trên thời gian của người dùng. Hơn nữa, Gen AI Edu còn tích hợp một thư viện bài giảng phong phú, cung cấp nguồn tài nguyên học tập đa dạng cho cả giáo viên và học sinh. Trong tương lai, Gen AI Edu dự kiến sẽ mở rộng các tính năng và tích hợp với nhiều nền tảng học tập khác, mang đến giải pháp học tập sáng tạo và đáp ứng nhu cầu ngày càng cao của người dùng.
           </p>
@@ -266,10 +252,10 @@
     <div class="content">
       <div class="title"><span>Liên hệ</span></div>
       <div class="text">
-        <div class="topic">Have Any Project?</div>
-        <span>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ipsam neque ipsum corrupti dolores, facere numquam</span>
+        <div class="topic">Bạn có câu hỏi hoặc góp ý?</div>
+        <span>Hỏi bài với AI ngay trên web, hoặc gửi góp ý cho nhóm tại <a href="https://github.com/hieu22012003/hackathonproject/issues">GitHub</a>.</span>
         <div class="button">
-          <button>Let's Chat</button>
+          <button onclick="location.href='/API_Converstation.html'">Hỏi đáp AI</button>
         </div>
       </div>
     </div>
@@ -278,10 +264,11 @@
   <!-- Footer Section Start -->
   <footer>
     <div class="text">
-      <span>Created By <a href="#">CodingLab</a> | &#169; 2021 All Rights Reserved</span>
+      <span>&#169; 2024 Gen AI Edu | FPT Hackathon 2024</span>
     </div>
   </footer>
   <script src="../frontjs/script.js"></script>
+    <script type="module" src="/frontjs/account.js"></script>
 </body>
 
 </html>

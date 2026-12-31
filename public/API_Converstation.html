@@ -1,140 +1,39 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quiz Generation</title>
-    <link rel="stylesheet" href="../css/style_quiz.css">
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <title>Hỏi đáp AI | Gen AI Edu</title>
+    <link rel="icon" href="/images/icon.png">
+    <link rel="stylesheet" href="/css/app.css">
 </head>
 
 <body>
-    <div class="navbar">
-        <div class="logo">
-            <img src="../images/logo.png" alt="GAE Logo">
-            <!-- <span>GAE</span> -->
-        </div>
-        <ul>
-            <li><a href="index.html"><i class="material-icons">home</i> Home</a></li>
-            <li><a href="#"><i class="material-icons">info</i> About</a></li>
-            <li><a href="http://127.0.0.1:5500/"><i class="material-icons">book</i> Courses</a></li>
-            <li><a href="#"><i class="material-icons">group</i> Community</a></li>
-            <li><a href="#"><i class="material-icons">email</i> Contact</a></li>
-        </ul>
-        <div class="search-bar">
-            <input type="text" placeholder="Search...">
-        </div>
-        <div class="login-buttons">
-            <a href="API_Converstation.html" class="generate-button"><i class="material-icons">sparkles</i> Generate</a>
-        </div>
-    </div>
+    <header class="site-header"></header>
 
-    <div>
-        <h1>Chủ đề sang Quiz</h1>
-    </div>
-    
-    <textarea id="prompt" placeholder="Hãy nhập chủ đề mà bạn muốn"></textarea>
-    <div style="text-align: center;" id="container">
-        <div>
-            <div style="text-align: center;" class="btn">
-                <button id="submit">Submit</button>
+    <main>
+        <h1>Hỏi đáp AI</h1>
+        <p class="lead">Hỏi bài, nhờ giải thích hoặc ôn lại kiến thức. AI có thể sai, hãy kiểm tra lại điều quan trọng.</p>
+
+        <div id="messages" aria-live="polite"></div>
+
+        <form class="panel stack" id="chat-form">
+            <p class="status" id="status" role="status"></p>
+            <div>
+                <label for="message">Câu hỏi của bạn</label>
+                <textarea id="message" name="message" maxlength="20000" required placeholder="Ví dụ: Vì sao bầu trời có màu xanh?"></textarea>
+                <p class="hint">Enter để gửi, Shift + Enter để xuống dòng.</p>
             </div>
-        </div>
-        <div class="loader" id="loading">
-            Ready!
-        </div>
-    </div>
-    <div id="result"></div>
+            <div class="actions">
+                <button type="submit" class="button">Gửi</button>
+                <button type="button" class="button plain" id="new-chat">Cuộc trò chuyện mới</button>
+            </div>
+        </form>
+    </main>
 
-
-    <!-- Script module để nhập và khởi tạo mô hình GenerativeAI -->
-    <div id="quiz-container"></div>
-    <script type="module">
-        import { askGemini } from "../frontjs/ai.js";
-
-        let text = ''; // Khai báo biến toàn cục
-
-        var num_prompt = 0;
-        var prompt_0 = '';
-        var text_0 = '';
-
-        async function run() {
-            document.getElementById('loading').innerHTML = `
-            <span>Loading</span>
-            <span class="dot">.</span>
-            <span class="dot">.</span>
-            <span class="dot">.</span>
-            `;
-
-            const prompt = document.getElementById('prompt').value;
-
-            if (num_prompt == 0) {
-                text = await askGemini(prompt);
-                console.log(text);
-
-                num_prompt = 1;
-                prompt_0 = prompt;
-                text_0 = text;
-            } else {
-                text = await askGemini(prompt,[
-                    { role: "user", text: prompt_0 },
-                    { role: "model", text: text_0 },
-                ]);
-                console.log(num_prompt);
-                console.log(text_0);
-                text_0 = text;
-            }
-        }
-
-        function get() {
-            document.getElementById('result').innerHTML += `
-                <div>${text}</div>
-                <div style="text-align: center;" id="container">
-                    <button id="good">Good</button>
-                    <button id="normal">Normal</button>
-                    <button id="bad">Bad</button>
-                </div>
-            `;
-        }
-
-        document.getElementById('submit').addEventListener('click', async () => {
-            try {
-                await run();
-            } catch (error) {
-                document.getElementById('loading').textContent = "Lỗi: " + error.message;
-                return;
-            }
-            document.getElementById('loading').textContent = "Done!";
-            get();
-            console.log("run get");
-            rating();
-        });
-
-        function rating() {
-            document.getElementById('good').addEventListener('click', async () => {
-                text_0 = `Đây là câu trả lời của bạn ${text} và nó được đánh giá là Tốt. Vì bạn đã đáp ứng chính xác câu hỏi, dễ hiểu, chi tiết, hoặc hữu ích. 
-                Hãy tiếp tục tạo ra những nội dung như này.`;
-                console.log("run good");
-            });
-
-            document.getElementById('normal').addEventListener('click', async () => {
-                text_0 = `Đây là câu trả lời của bạn ${text} và nó được đánh giá là Bình thường. Hãy cố cải thiện độ chính xác của câu trả lời, tính rõ ràng và dễ hiểu, mức độ chi tiết và toàn diện, tính liên quan đến câu hỏi ban đầu.
-                Nên cố gắng cải thiện thêm về độ chi tiết và chất lượng câu trả lời.`;
-                console.log("run normal");
-            });
-
-            document.getElementById('bad').addEventListener('click', async () => {
-                text_0 = `Đây là câu trả lời của bạn ${text} và nó được đánh giá là Tệ. Bởi vì câu trả lời của bạn thiếu thông tin cần thiết, câu trả lời không rõ ràng hoặc khó hiểu, câu trả lời không liên quan đến câu hỏi ban đầu, ngữ pháp hoặc cú pháp không chính xác.
-                Thực sự cần thay đổi cách trả lời hoặc đưa ra câu trả lời thực sự chi tiết.`;
-                console.log("run bad");
-            });
-        }
-       
-    </script>
-    <div class="footer">
-        <p>&copy; 2024 GAE. All rights reserved.</p>
-    </div>
+    <script type="module" src="/frontjs/account.js"></script>
+    <script type="module" src="/frontjs/chat.js"></script>
 </body>
 
 </html>

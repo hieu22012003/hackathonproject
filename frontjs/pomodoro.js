@@ -1,110 +1,132 @@
-let timer;
-let timeLeft = 25 * 60;
-let sessionCount = 0;
-let isBreak = false;
+// Đồng hồ Pomodoro, dùng cho Study room và đồng hồ nhỏ ở trang quiz
+const KEY = "pomodoro-minutes";
+const LABELS = {focus: "Tập trung",short: "Nghỉ ngắn",long: "Nghỉ dài"};
+const DEFAULTS = {focus: 25,short: 5,long: 15};
 
-function setPomodoro() {
-    clearInterval(timer);
-    timeLeft = 25 * 60;
-    document.getElementById('timer').innerText = '25:00';
-    document.getElementById('pomodoro-button').classList.add('active');
-    document.getElementById('short-break-button').classList.remove('active');
-    document.getElementById('long-break-button').classList.remove('active');
-    isBreak = false;
-}
-
-function setShortBreak() {
-    clearInterval(timer);
-    timeLeft = 5 * 60;
-    document.getElementById('timer').innerText = '05:00';
-    document.getElementById('pomodoro-button').classList.remove('active');
-    document.getElementById('short-break-button').classList.add('active');
-    document.getElementById('long-break-button').classList.remove('active');
-    isBreak = true;
-}
-
-function setLongBreak() {
-    clearInterval(timer);
-    timeLeft = 15 * 60;
-    document.getElementById('timer').innerText = '15:00';
-    document.getElementById('pomodoro-button').classList.remove('active');
-    document.getElementById('short-break-button').classList.remove('active');
-    document.getElementById('long-break-button').classList.add('active');
-    isBreak = true;
-}
-
-function startTimer() {
-    if (timer) clearInterval(timer);
-    timer = setInterval(updateTimer, 1000);
-}
-
-function updateTimer() {
-    if (timeLeft <= 0) {
-        clearInterval(timer);
-        if (isBreak) {
-            if (document.getElementById('short-break-button').classList.contains('active')) {
-                setPomodoro();
-            } else if (document.getElementById('long-break-button').classList.contains('active')) {
-                setPomodoro();
-            }
-        } else {
-            sessionCount++;
-            if (sessionCount % 4 === 0) {
-                setLongBreak();
-            } else {
-                setShortBreak();
-            }
-        }
-        startTimer(); // Start the timer for the next session or break
-    }
-
-    let minutes = Math.floor(timeLeft / 60);
-    let seconds = timeLeft % 60;
-    document.getElementById('timer').innerText = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
-    timeLeft--;
-}
-
-// Drag and drop functionality
-dragElement(document.getElementById("timer-container"));
-
-function dragElement(element) {
-    let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
-    element.onmousedown = dragMouseDown;
-
-    function dragMouseDown(e) {
-        e = e || window.event;
-        e.preventDefault();
-        // Get the mouse cursor position at startup
-        pos3 = e.clientX;
-        pos4 = e.clientY;
-        document.onmouseup = closeDragElement;
-        document.onmousemove = elementDrag;
-    }
-
-    function elementDrag(e) {
-        e = e || window.event;
-        e.preventDefault();
-        // Calculate the new cursor position
-        pos1 = pos3 - e.clientX;
-        pos2 = pos4 - e.clientY;
-        pos3 = e.clientX;
-        pos4 = e.clientY;
-        // Set the element's new position
-        element.style.top = (element.offsetTop - pos2) + "px";
-        element.style.left = (element.offsetLeft - pos1) + "px";
-    }
-
-    function closeDragElement() {
-        // Stop moving when mouse button is released
-        document.onmouseup = null;
-        document.onmousemove = null;
+const readMinutes = () => {
+    try {
+        const saved = JSON.parse(localStorage.getItem(KEY)) || {};
+        return Object.fromEntries(Object.entries(DEFAULTS).map(([mode,value]) =>
+            [mode,saved[mode] >= 1 && saved[mode] <= 180 ? saved[mode] : value]));
+    } catch {
+        return {...DEFAULTS};
     }
 }
-function toggleTimer() {
-    const timer = document.getElementById('timer-container');
-    if (timer.style.display === 'none') {
-        timer.style.display = 'block';
-    } else {
-        timer.style.display = 'none';
-    }
+
+const display = document.getElementById("timer");
+const startButton = document.getElementById("timer-start");
+const modeButtons = document.querySelectorAll("[data-mode]");
+const note = document.getElementById("timer-note");
+const pageTitle = document.title;
+
+let minutes = readMinutes();
+let mode = "focus";
+let left = minutes.focus * 60; // số giây còn lại
+let endAt = null;              // thời điểm kết thúc khi đang chạy
+let ticking = null;
+let sessions = 0;
+let audio = null;
+
+const render = () => {
+    const time = `${String(Math.floor(left / 60)).padStart(2,"0")}:${String(left % 60).padStart(2,"0")}`;
+    display.textContent = time;
+    startButton.textContent = endAt ? "Tạm dừng" : "Bắt đầu";
+    modeButtons.forEach(button => button.setAttribute("aria-pressed",button.dataset.mode === mode));
+    document.title = endAt ? `${time} · ${LABELS[mode]}` : pageTitle;
 }
+
+const beep = () => {
+    if(!audio) return;
+    const sound = audio.createOscillator();
+    const volume = audio.createGain();
+    volume.gain.value = 0.15;
+    sound.connect(volume).connect(audio.destination);
+    sound.start();
+    sound.stop(audio.currentTime + 0.6);
+}
+
+const pause = () => {
+    clearInterval(ticking);
+    endAt = null;
+}
+
+const setMode = (next) => {
+    pause();
+    mode = next;
+    left = minutes[mode] * 60;
+    render();
+}
+
+const start = () => {
+    endAt = Date.now() + left * 1000;
+    ticking = setInterval(tick,250);
+    render();
+}
+
+// tính theo giờ thật nên vẫn đúng khi tab bị ẩn
+const tick = () => {
+    left = Math.max(0,Math.ceil((endAt - Date.now()) / 1000));
+    if(left > 0) return render();
+    const finished = mode;
+    if(finished === "focus") sessions++;
+    beep();
+    setMode(finished !== "focus" ? "focus" : sessions % 4 === 0 ? "long" : "short");
+    note.textContent = `Hết giờ ${LABELS[finished].toLowerCase()}, chuyển sang ${LABELS[mode].toLowerCase()}.`;
+    start();
+}
+
+startButton.addEventListener("click",() => {
+    audio ??= new AudioContext(); // trình duyệt chỉ cho phát tiếng sau khi người dùng bấm
+    note.textContent = "";
+    if(endAt){
+        pause();
+        render();
+    }else start();
+});
+document.getElementById("timer-reset").addEventListener("click",() => setMode(mode));
+modeButtons.forEach(button => button.addEventListener("click",() => setMode(button.dataset.mode)));
+
+
+// đồng hồ nhỏ: ẩn hoặc hiện
+const toggle = document.getElementById("timer-toggle");
+toggle?.addEventListener("click",() => {
+    const widget = document.getElementById("timer-widget");
+    widget.hidden = !widget.hidden;
+    toggle.setAttribute("aria-expanded",!widget.hidden);
+});
+
+
+// Study room: chỉnh thời gian, hình nền, toàn màn hình
+const settings = document.getElementById("timer-settings");
+if(settings){
+    Object.keys(DEFAULTS).forEach(name => { settings[name].value = minutes[name]; });
+    settings.addEventListener("submit",(event) => {
+        event.preventDefault();
+        minutes = Object.fromEntries(Object.keys(DEFAULTS).map(name => [name,Number(settings[name].value)]));
+        localStorage.setItem(KEY,JSON.stringify(minutes));
+        setMode(mode);
+        note.textContent = "Đã lưu thời gian mới.";
+    });
+
+    const room = document.getElementById("study");
+    const video = room.querySelector("video");
+    let fileUrl;
+    document.getElementById("background").addEventListener("change",(event) => {
+        const [file] = event.target.files;
+        if(!file) return;
+        URL.revokeObjectURL(fileUrl);
+        fileUrl = URL.createObjectURL(file);
+        const isVideo = file.type.startsWith("video/");
+        video.hidden = !isVideo;
+        if(isVideo) video.src = fileUrl;
+        else video.removeAttribute("src");
+        room.style.backgroundImage = isVideo ? "" : `url("${fileUrl}")`;
+    });
+
+    document.getElementById("fullscreen").addEventListener("click",() => {
+        if(document.fullscreenElement) document.exitFullscreen();
+        else room.requestFullscreen().catch(() => { note.textContent = "Trình duyệt không cho mở toàn màn hình."; });
+    });
+}
+
+render();

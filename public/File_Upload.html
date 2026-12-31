@@ -1,107 +1,82 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quiz Generation</title>
-    <link rel="stylesheet" href="../css/style_quiz.css">
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <title>Tạo quiz từ tài liệu | Gen AI Edu</title>
+    <link rel="icon" href="/images/icon.png">
+    <link rel="stylesheet" href="/css/app.css">
 </head>
 
 <body>
-    <div class="navbar">
-        <div class="logo">
-            <img src="../images/logo.png" alt="GAE Logo">
-            <!-- <span>GAE</span> -->
-        </div>
-        <ul>
-            <li><a href="index.html"><i class="material-icons">home</i> Home</a></li>
-            <li><a href="#"><i class="material-icons">info</i> About</a></li>
-            <li><a href="http://127.0.0.1:5500/"><i class="material-icons">book</i> Courses</a></li>
-            <li><a href="#"><i class="material-icons">group</i> Community</a></li>
-            <li><a href="#"><i class="material-icons">email</i> Contact</a></li>
-        </ul>
-        <div class="search-bar">
-            <input type="text" placeholder="Search...">
-        </div>
-        <div class="login-buttons">
-            <a href="API_Converstation.html" class="generate-button"><i class="material-icons">sparkles</i> Generate</a>
-        </div>
-    </div>
-    <div> 
-        <h1>PDF/Word sang Quiz</h1>
-        <a href ="quiz.html" class ="button-link">Chủ Đề</a>
-        <a href ="File_Upload.html" class="button-link">PDF/Word</a>
-    </div>
+    <header class="site-header"></header>
 
-    <input type="file" id="fileInput" accept=".pdf,.docx">
-    <div style="text-align: center;" id="container">
-        <div>
-            <label for="question-type">Questions Type:</label>
-            <select id="question-type">
-                <option value="Multiple Choice">Multiple Choice</option>
-                <option value="Multiple Response">Multiple Response</option>
-                <option value="True or False">True or False</option>
-            </select>
-        </div>
-        <div>
-        <label for="num-questions">Max Questions:</label>
-            <select id="num-questions">
-                <option value="5">5</option>
-                <option value="10">10</option>
-                <option value="15">15</option>
-                <option value="20">20</option>
-                <option value="25">25</option>
-                <option value="30">30</option>
-                <option value="35">35</option>
-                <option value="40">40</option>
-                <option value="45">45</option>
-                <option value="50">50</option>
-            </select>
-        </div>
-        <div>
-            <div style="text-align: center;" class="btn">
-                <button id="pdf">Đọc PDF</button>
-                <button id="word">Đọc Word</button>
-                <button id="submit">Submit</button>
-                <button id="get">Get</button>
-                <button id="calculate-score">Calculate Score</button>
-                <button id="history" >History</button>
-                <div id="score-container">Your score: <span id="score">0</span>/10</div>
-                <div class="loader" id="loading">
-                    Ready!
+    <main>
+        <h1>Tạo quiz từ tài liệu</h1>
+        <p class="lead">Chọn file bài học, AI soạn câu hỏi dựa trên nội dung trong file.</p>
+
+        <nav class="tabs" aria-label="Nguồn câu hỏi">
+            <a href="/quiz.html">Từ chủ đề</a>
+            <a href="/File_Upload.html" aria-current="page">Từ PDF/Word</a>
+        </nav>
+
+        <form class="panel stack" id="quiz-form">
+            <div>
+                <label for="file">File PDF hoặc Word (.docx)</label>
+                <input type="file" id="file" name="file" accept=".pdf,.docx" required>
+                <p class="hint">Dùng file có chữ. File scan hoặc ảnh chụp chưa đọc được.</p>
+            </div>
+            <div class="fields">
+                <div>
+                    <label for="type">Dạng câu hỏi</label>
+                    <select id="type" name="type">
+                        <option value="Multiple Choice">Chọn một đáp án</option>
+                        <option value="Multiple Response">Chọn nhiều đáp án</option>
+                        <option value="True or False">Đúng sai từng ý</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="count">Số câu</label>
+                    <select id="count" name="count">
+                        <option>5</option>
+                        <option>10</option>
+                        <option>15</option>
+                        <option>20</option>
+                        <option>25</option>
+                        <option>30</option>
+                        <option>40</option>
+                        <option>50</option>
+                    </select>
                 </div>
             </div>
+            <button type="submit" class="button">Tạo đề</button>
+            <p class="status" id="status" role="status"></p>
+        </form>
+
+        <section class="stack" id="quiz-area" style="margin-top: 24px"></section>
+    </main>
+
+    <section class="panel timer-widget" id="timer-widget" aria-label="Đồng hồ Pomodoro" hidden>
+        <div class="actions">
+                <button type="button" class="button plain" data-mode="focus">Tập trung</button>
+                <button type="button" class="button plain" data-mode="short">Nghỉ ngắn</button>
+                <button type="button" class="button plain" data-mode="long">Nghỉ dài</button>
         </div>
-    </div>
+        <div class="timer" id="timer" role="timer"></div>
+        <div class="actions">
+            <button type="button" class="button" id="timer-start"></button>
+            <button type="button" class="button plain" id="timer-reset">Đặt lại</button>
+        </div>
+        <p class="hint" id="timer-note" role="status"></p>
+    </section>
+    <button type="button" class="button timer-toggle" id="timer-toggle" aria-expanded="false" aria-controls="timer-widget">Đồng hồ</button>
+
+    <script type="module" src="/frontjs/account.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.9.359/pdf.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.4.5/mammoth.browser.min.js"></script>
-    <div id="quiz-container"></div>
-    <script type="module" src="../frontjs/file.js"></script>
-
-    <!-- Script module để nhập và khởi tạo mô hình GenerativeAI -->
-    <div class="footer">
-        <p>&copy; 2024 GAE. All rights reserved.</p>
-    </div>
-
-    <div class="timer-container" id="timer-container">
-        <div class="session-buttons">
-            <button class="session-button active" id="pomodoro-button" onclick="setPomodoro()">Pomodoro</button>
-            <button class="session-button" id="short-break-button" onclick="setShortBreak()">Short Break</button>
-            <button class="session-button" id="long-break-button" onclick="setLongBreak()">Long Break</button>
-        </div>
-        <div class="timer" id="timer">25:00</div>
-        <button class="timer-button" id="start-button" onclick="startTimer()">START</button>
-    </div>
-    <button class="show-timer-button" onclick="toggleTimer()">Hiển thị đồng hồ</button>
-
-    <div id ="before-result"></div>
-
-    <div id="result"></div>
-    <div id="quiz-container2"></div>
-
-    <script src ="../frontjs/pomodoro.js"></script>
+    <script type="module" src="/frontjs/file.js"></script>
+    <script type="module" src="/frontjs/pomodoro.js"></script>
 </body>
 
 </html>

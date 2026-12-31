@@ -1,135 +1,65 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GAE Interface</title>
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.2/css/all.min.css" />
-    <link rel="stylesheet" href="../css/style_index.css">
+    <title>Lịch học | Gen AI Edu</title>
+    <link rel="icon" href="/images/icon.png">
+    <link rel="stylesheet" href="/css/app.css">
 </head>
 
 <body>
-    <nav>
-        <div class="navbar">
-            <div class="logo"><img src="../images/hs.png" width="167" height="89"></div>
-            <ul class="menu">
-                <li><a href="#home">Home</a></li>
-                <li><a href="#about">About</a></li>
-                <li><a href="#skills">Skills</a></li>
-                <li><a href="#services">Services</a></li>
-                <li><a href="#contact">Contact</a></li>
-                <div class="cancel-btn">
-                    <i class="fas fa-times"></i>
-                </div>
-            </ul>
-            <div class="media-icons">
-                <a href="#"><i class="fab fa-facebook-f"></i></a>
-                <a href="#"><i class="fab fa-twitter"></i></a>
-                <a href="#"><i class="fab fa-instagram"></i></a>
+    <header class="site-header"></header>
+
+    <main>
+        <h1>Lịch học</h1>
+        <p class="lead">Lịch của riêng bạn. Buổi nào học đều thì chọn lặp lại hằng tuần.</p>
+
+        <div class="actions week-bar">
+            <button type="button" class="button plain" id="previous">← Tuần trước</button>
+            <h2 id="week" aria-live="polite"></h2>
+            <button type="button" class="button plain" id="next">Tuần sau →</button>
+            <button type="button" class="button plain" id="today">Tuần này</button>
+        </div>
+        <p class="status" id="status" role="status"></p>
+        <div class="week" id="days"></div>
+
+        <form class="panel stack" id="event-form">
+            <h2>Thêm buổi học</h2>
+            <div>
+                <label for="title">Môn học hoặc nội dung</label>
+                <input type="text" id="title" name="title" maxlength="120" required placeholder="Ví dụ: Toán, ôn chương 2">
             </div>
-        </div>
-        <div class="menu-btn">
-            <i class="fas fa-bars"></i>
-        </div>
-    </nav>
-    <br>
+            <div class="fields">
+                <div>
+                    <label for="day">Ngày</label>
+                    <input type="date" id="day" name="day" min="2000-01-01" max="2099-12-31" required>
+                </div>
+                <div>
+                    <label for="start">Bắt đầu</label>
+                    <input type="time" id="start" name="start" value="19:00" required>
+                </div>
+                <div>
+                    <label for="end">Kết thúc</label>
+                    <input type="time" id="end" name="end" value="20:00" required>
+                </div>
+            </div>
+            <label class="check"><input type="checkbox" name="weekly"> Lặp lại hằng tuần</label>
+            <button type="submit" class="button">Thêm vào lịch</button>
+        </form>
+    </main>
 
-
-
-    <div class="iframe-container">
-        <iframe class="styled-iframe"
-            src="https://calendar.google.com/calendar/embed?src=983a978063f9aacd543737417cd2eb31b8c8234c51712d0ff2a9735dad480d98%40group.calendar.google.com&ctz=Asia%2FHo_Chi_Minh"
-            frameborder="0" scrolling="no"></iframe>
-    </div>
-
-    <div class="result-container" id="result-container"></div>
-
-    <script
-        src="https://sf-cdn.coze.com/obj/unpkg-va/flow-platform/chat-app-sdk/0.1.0-beta.5/libs/oversea/index.js"></script>
-
+    <script type="module" src="/frontjs/account.js"></script>
+    <script type="module" src="/frontjs/calendar.js"></script>
+    <script src="https://sf-cdn.coze.com/obj/unpkg-va/flow-platform/chat-app-sdk/0.1.0-beta.5/libs/oversea/index.js"></script>
     <script>
-        new CozeWebSDK.WebChatClient({
-            config: {
-                bot_id: '7393345978566885384',
-            },
-            componentProps: {
-                title: 'Giáo Viên Hướng Dẫn',
-                icon: 'http://localhost:5500/images/logo.png'
-            },
+        // chatbot Coze, bỏ qua nếu mạng chặn không tải được
+        if(window.CozeWebSDK) new CozeWebSDK.WebChatClient({
+            config: {bot_id: '7393345978566885384'},
+            componentProps: {title: 'Giáo Viên Hướng Dẫn',icon: window.location.origin + '/images/icon.png'}
         });
-
-        const searchButton = document.getElementById('search-button');
-        const searchInput = document.getElementById('search-input');
-        const resultContainer = document.getElementById('result-container');
-
-        const searchData = {
-            "gen ai": "Gen AI là viết tắt của trí tuệ nhân tạo...",
-            "machine learning": "Machine Learning là một nhánh của trí tuệ nhân tạo, tập trung vào việc học từ dữ liệu...",
-            "deep learning": "Deep Learning là một phần của Machine Learning, sử dụng các mạng neuron sâu để mô hình hóa dữ liệu phức tạp...",
-            "data science": "Data Science là một lĩnh vực liên ngành sử dụng các phương pháp, quy trình, thuật toán và hệ thống khoa học để trích xuất kiến thức và hiểu biết từ dữ liệu...",
-            "big data": "Big Data đề cập đến các tập dữ liệu lớn và phức tạp mà các công cụ xử lý dữ liệu truyền thống không thể xử lý được..."
-        };
-
-        function displayResult(query) {
-            const result = searchData[query.toLowerCase()];
-            if (result) {
-                resultContainer.innerHTML = result;
-                resultContainer.style.display = 'block';
-            } else {
-                resultContainer.innerHTML = "Không tìm thấy kết quả.";
-                resultContainer.style.display = 'block';
-            }
-        }
-
-        searchButton.addEventListener('click', () => {
-            const query = searchInput.value.trim();
-            if (query) {
-                displayResult(query);
-            }
-        });
-
-        searchInput.addEventListener('keydown', (event) => {
-            if (event.key === 'Enter') {
-                const query = searchInput.value.trim();
-                if (query) {
-                    displayResult(query);
-                }
-            }
-        });
-
-        // Drag functionality
-        resultContainer.onmousedown = function (event) {
-            resultContainer.style.position = 'absolute';
-            resultContainer.style.zIndex = 1000;
-
-            document.body.append(resultContainer);
-
-            function moveAt(pageX, pageY) {
-                resultContainer.style.left = pageX - resultContainer.offsetWidth / 2 + 'px';
-                resultContainer.style.top = pageY - resultContainer.offsetHeight / 2 + 'px';
-            }
-
-            moveAt(event.pageX, event.pageY);
-
-            function onMouseMove(event) {
-                moveAt(event.pageX, event.pageY);
-            }
-
-            document.addEventListener('mousemove', onMouseMove);
-
-            resultContainer.onmouseup = function () {
-                document.removeEventListener('mousemove', onMouseMove);
-                resultContainer.onmouseup = null;
-            };
-        };
-
-        resultContainer.ondragstart = function () {
-            return false;
-        };
     </script>
-
 </body>
 
 </html>

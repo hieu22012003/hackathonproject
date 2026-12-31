@@ -1,0 +1,642 @@
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&display=swap');
+
+:root {
+    --ink: #0E2431;
+    --muted: #4d5c6b;
+    --line: #d5dff7;
+    --page: #f3f6ff;
+    --brand: #2f5fe0;
+    --brand-dark: #244dbb;
+    --brand-soft: #e6edff;
+    --good: #1c7a3a;
+    --good-soft: #e6f6eb;
+    --bad: #b42318;
+    --bad-soft: #fdecea;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+html body {
+    min-height: 100vh;
+    background: var(--page);
+    color: var(--ink);
+    font: 16px/1.6 'Be Vietnam Pro', sans-serif;
+    overflow-wrap: anywhere;
+}
+
+a {
+    color: var(--brand);
+}
+
+:focus-visible {
+    outline: 3px solid #9db6fb;
+    outline-offset: 2px;
+}
+
+/* menu */
+.site-header {
+    display: flex;
+    align-items: center;
+    gap: 8px 24px;
+    padding: 8px 24px;
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+}
+
+.site-header img {
+    display: block;
+}
+
+.site-header .menu {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 0;
+    list-style: none;
+}
+
+.site-header .menu a {
+    display: block;
+    padding: 8px 12px;
+    border-radius: 8px;
+    color: var(--ink);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.site-header .menu a:hover {
+    background: var(--page);
+}
+
+.site-header .menu a[aria-current] {
+    background: var(--brand-soft);
+    color: var(--brand-dark);
+}
+
+.site-header .menu .account-first {
+    margin-left: auto;
+}
+
+.site-header .menu-toggle {
+    display: none;
+}
+
+/* khung trang */
+main {
+    width: 100%;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 32px 16px 96px;
+}
+
+h1 {
+    margin-bottom: 8px;
+    font-size: 30px;
+    line-height: 1.3;
+}
+
+.lead {
+    margin-bottom: 24px;
+    color: var(--muted);
+}
+
+.panel {
+    padding: 20px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+
+.stack > * + * {
+    margin-top: 16px;
+}
+
+h2 {
+    margin-bottom: 8px;
+    font-size: 22px;
+    line-height: 1.4;
+}
+
+/* biểu mẫu */
+label {
+    font-weight: 500;
+}
+
+input[type="text"],
+input[type="url"],
+input[type="number"],
+input[type="file"],
+input[type="password"],
+input[type="date"],
+input[type="time"],
+select,
+textarea {
+    width: 100%;
+    margin-top: 6px;
+    padding: 11px 12px;
+    background: #fff;
+    border: 1px solid #8a97a8;
+    border-radius: 8px;
+    color: inherit;
+    font: inherit;
+}
+
+textarea {
+    min-height: 88px;
+    resize: vertical;
+}
+
+.fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+}
+
+.hint {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.button {
+    display: inline-block;
+    padding: 11px 20px;
+    background: var(--brand);
+    border: 1px solid var(--brand);
+    border-radius: 8px;
+    color: #fff;
+    font: inherit;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button:hover {
+    background: var(--brand-dark);
+}
+
+.button.plain {
+    background: #fff;
+    color: var(--brand);
+}
+
+.button.plain:hover,
+.button.plain[aria-pressed="true"] {
+    background: var(--brand-soft);
+}
+
+.button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+}
+
+.tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.tabs a {
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.tabs a[aria-current] {
+    background: var(--brand);
+    color: #fff;
+}
+
+.status:empty {
+    display: none;
+}
+
+.status {
+    padding: 12px 16px;
+    border-radius: 8px;
+    background: var(--brand-soft);
+}
+
+.status.error {
+    background: var(--bad-soft);
+    color: var(--bad);
+}
+
+.status.busy::before {
+    content: "";
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin-right: 10px;
+    border: 2px solid var(--brand);
+    border-right-color: transparent;
+    border-radius: 50%;
+    vertical-align: -2px;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* câu hỏi */
+.question {
+    min-width: 0;
+    padding: 20px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+
+.question legend {
+    float: left;
+    width: 100%;
+    margin-bottom: 12px;
+    padding: 0;
+    font-weight: 700;
+}
+
+.question legend + * {
+    clear: both;
+}
+
+.question.right {
+    border-color: var(--good);
+}
+
+.question.wrong {
+    border-color: var(--bad);
+}
+
+.answer {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-top: 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-weight: 400;
+}
+
+label.answer {
+    cursor: pointer;
+}
+
+label.answer:hover {
+    background: var(--page);
+}
+
+.answer input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    accent-color: var(--brand);
+}
+
+.answer .text {
+    flex: 1;
+    min-width: 0;
+}
+
+.answer .choice {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    padding: 4px;
+    font-weight: 400;
+    cursor: pointer;
+}
+
+.done .answer,
+.done .choice {
+    cursor: default;
+}
+
+.answer.right {
+    background: var(--good-soft);
+    border-color: var(--good);
+}
+
+.answer.wrong {
+    background: var(--bad-soft);
+    border-color: var(--bad);
+}
+
+.mark {
+    flex: none;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.right .mark,
+.verdict.right {
+    color: var(--good);
+}
+
+.answer.wrong .mark,
+.verdict.wrong {
+    color: var(--bad);
+}
+
+.verdict {
+    margin-top: 12px;
+    font-weight: 700;
+}
+
+.score {
+    font-size: 26px;
+    font-weight: 700;
+}
+
+/* nội dung AI viết */
+.prose > * + * {
+    margin-top: 10px;
+}
+
+.prose h3 {
+    font-size: 18px;
+}
+
+.prose ul,
+.prose ol {
+    padding-left: 24px;
+}
+
+.prose pre {
+    padding: 12px;
+    overflow-x: auto;
+    background: var(--page);
+    border-radius: 8px;
+}
+
+/* hỏi đáp */
+#messages {
+    display: grid;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.message {
+    max-width: 88%;
+    padding: 12px 16px;
+    border-radius: 12px;
+}
+
+.message.user {
+    justify-self: end;
+    background: var(--brand);
+    color: #fff;
+    white-space: pre-wrap;
+}
+
+.message.model {
+    justify-self: start;
+    background: #fff;
+    border: 1px solid var(--line);
+}
+
+/* lịch sử */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.stats b {
+    display: block;
+    font-size: 24px;
+}
+
+.result-row {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    padding: 16px 20px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.result-row:hover {
+    border-color: var(--brand);
+}
+
+.result-row .text {
+    flex: 1;
+    min-width: 0;
+}
+
+.result-row .text b {
+    display: block;
+}
+
+.result-row .points {
+    text-align: right;
+}
+
+.video-frame {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    border-radius: 12px;
+}
+
+/* đồng hồ nhỏ ở trang quiz */
+.timer-toggle {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 10;
+}
+
+.timer-widget {
+    position: fixed;
+    right: 16px;
+    bottom: 76px;
+    z-index: 10;
+    width: min(340px, calc(100vw - 32px));
+    text-align: center;
+    box-shadow: 0 8px 24px rgb(14 36 49 / 0.16);
+}
+
+.timer {
+    font-size: 56px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.4;
+}
+
+.timer-widget .actions,
+.study .actions {
+    justify-content: center;
+}
+
+.timer-widget .button {
+    padding: 8px 12px;
+    font-size: 14px;
+}
+
+/* study room */
+.study {
+    position: relative;
+    display: grid;
+    align-content: center;
+    gap: 16px;
+    min-height: 420px;
+    padding: 24px;
+    overflow: hidden;
+    background: #17324a center / cover;
+    border-radius: 12px;
+    color: #fff;
+    text-align: center;
+}
+
+.study video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.study > :not(video) {
+    position: relative;
+}
+
+.study .timer {
+    font-size: clamp(72px, 18vw, 140px);
+    line-height: 1.1;
+    text-shadow: 0 2px 12px rgb(0 0 0 / 0.6);
+}
+
+.week-bar {
+    margin-bottom: 16px;
+}
+
+.week-bar h2 {
+    margin: 0;
+}
+
+.week {
+    display: grid;
+    gap: 8px;
+    margin: 16px 0 24px;
+}
+
+.day {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    gap: 8px 16px;
+    padding: 12px 16px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+
+.day.today {
+    border-color: var(--brand);
+}
+
+.day h3 {
+    font-size: 16px;
+}
+
+.event {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    align-items: center;
+}
+
+.event .text {
+    flex: 1 1 180px;
+}
+
+.event .button {
+    padding: 4px 10px;
+    font-size: 14px;
+}
+
+.check {
+    display: block;
+}
+
+.check input {
+    width: 18px;
+    height: 18px;
+    vertical-align: -3px;
+    accent-color: var(--brand);
+}
+
+@media (max-width: 900px) {
+    .site-header {
+        flex-wrap: wrap;
+        justify-content: space-between;
+        padding: 8px 16px;
+    }
+
+    .site-header .menu-toggle {
+        display: block;
+    }
+
+    .site-header .menu {
+        display: none;
+        flex: 0 0 100%;
+        flex-direction: column;
+    }
+
+    .site-header .menu.open {
+        display: flex;
+    }
+
+    .site-header .menu .account-first {
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 520px) {
+    .day {
+        grid-template-columns: 1fr;
+    }
+
+    h1 {
+        font-size: 25px;
+    }
+
+    .stats b {
+        font-size: 19px;
+    }
+
+    .true-false .answer {
+        flex-wrap: wrap;
+    }
+
+    .true-false .answer .text {
+        flex-basis: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .status.busy::before {
+        animation-duration: 3s;
+    }
+}

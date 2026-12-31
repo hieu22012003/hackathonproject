@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tóm tắt video | Gen AI Edu</title>
+    <link rel="icon" href="/images/icon.png">
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+
+<body>
+    <header class="site-header"></header>
+
+    <main>
+        <h1>Tóm tắt video YouTube</h1>
+        <p class="lead">Dán link bài giảng, AI xem video và ghi lại các ý chính.</p>
+
+        <form class="panel stack" id="video-form">
+            <div>
+                <label for="url">Link YouTube</label>
+                <input type="text" id="url" name="url" inputmode="url" required placeholder="https://www.youtube.com/watch?v=...">
+                <p class="hint">Chỉ dùng được video công khai. Video quá dài có thể vượt giới hạn miễn phí.</p>
+            </div>
+            <button type="submit" class="button">Tóm tắt</button>
+            <p class="status" id="status" role="status"></p>
+        </form>
+
+        <section class="stack" id="result" style="margin-top: 24px" aria-live="polite"></section>
+    </main>
+
+    <script type="module" src="/frontjs/account.js"></script>
+    <script type="module" src="/frontjs/video.js"></script>
+</body>
+
+</html>
