@@ -1,4 +1,6 @@
 import fs from 'fs';
+import { randomBytes, scrypt, timingSafeEqual } from 'crypto';
+import { promisify } from 'util';
 import pg from 'pg';
 import dotenv from 'dotenv'
 dotenv.config({path: "./backjs/.env"});
@@ -24,18 +26,37 @@ const query = async(sql,params) => {
 const cleanText = (value) => typeof value === 'string' ? value.replaceAll('\0','') : value;
 
 
+// mật khẩu lưu dạng "scrypt$salt$hash", không bao giờ lưu bản gốc
+const scryptAsync = promisify(scrypt);
+
+const hashPassword = async(password) => {
+    const salt = randomBytes(16);
+    const hash = await scryptAsync(password,salt,32);
+    return `scrypt$${salt.toString('base64')}$${hash.toString('base64')}`;
+}
+
+const checkPassword = async(password,stored) => {
+    const [type,salt,hash] = stored.split('$');
+    if(type !== 'scrypt' || !salt || !hash) return false;
+    const actual = await scryptAsync(password,Buffer.from(salt,'base64'),32);
+    return timingSafeEqual(actual,Buffer.from(hash,'base64'));
+}
+
+
 // create user
 const createUser = async(username,password,email) => {
     await query(`INSERT INTO gen_ai_edu.people("Username","Pass","Email")
-        VALUES($1,$2,$3)`,[username,password,email]);
+        VALUES($1,$2,$3)`,[username,await hashPassword(password),email]);
 }
 
 // find id user
 const findUser = async(username,password) => {
-    const res = await query(`SELECT "PersonId" FROM gen_ai_edu.people
-        WHERE "Username" = $1 AND "Pass" = $2 ORDER BY "PersonId"`,[username,password])
-    if(res.length === 0) return -1;
-    return res[0].PersonId; 
+    const res = await query(`SELECT "PersonId","Pass" FROM gen_ai_edu.people
+        WHERE "Username" = $1 ORDER BY "PersonId"`,[username])
+    for(const user of res){
+        if(await checkPassword(password,user.Pass)) return user.PersonId;
+    }
+    return -1;
 }
 
 // find user data
@@ -50,9 +71,9 @@ const addNewData = async(PersonId,User_Data,Score,Number_Of_Question,Correct_Que
         [PersonId,User_Data,Math.round(Score),Number_Of_Question,Correct_Questions,User_Question,AI_res,trueFalse].map(cleanText));
 }
 
-// find data via id
-const findDataId = async(id) => query(`SELECT * FROM gen_ai_edu."userData"
-    WHERE "DataId" = $1`,[id]);
+// find data via id, chỉ trả về nếu bài làm thuộc về người dùng này
+const findDataId = async(id,personId) => query(`SELECT * FROM gen_ai_edu."userData"
+    WHERE "DataId" = $1 AND "PersonId" = $2`,[id,personId]);
 
 
 /// find Column this one just for backend and server

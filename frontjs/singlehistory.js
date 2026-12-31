@@ -1,3 +1,5 @@
+import { getAccount } from "./account.js";
+
 const historyContainer = document.querySelector('.history');
 
 
@@ -221,14 +223,20 @@ const renderFeedBack = (res) => {
 
 // getId Data
 const getIdData = async() => {
-    const url = window.location.href + "/singleid"
-    console.log(url);
-    const res = await fetch(url,{
-        method : "GET"
+    const account = getAccount();
+    const res = account && await fetch(window.location.pathname + "/singleid",{
+        method : "POST",
+        headers: {
+            'Content-Type' : 'application/json'
+        },
+        body: JSON.stringify({id: account})
     })
-    
+    if(!res?.ok){
+        historyContainer.textContent = "Không tìm thấy bài làm của bạn.";
+        return;
+    }
+
     const [resJson] = await res.json();
-    console.log(resJson)
 
     renderHeader(resJson);
     loopQueries(resJson);

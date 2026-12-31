@@ -1,3 +1,5 @@
+import { getAccount } from "./account.js";
+
 const allContent = document.getElementsByClassName('all-content')
 let responseData;
 
@@ -111,36 +113,29 @@ const createElement = (arr) => {
 
 
 
-//get data from server
-const getData = async() => {
-    const url = "http://localhost:5500/history";
-    const res = await fetch(url,{
-        method: "GET"
-    })
-    responseData = await res.json();
-    console.log(responseData)
+// lấy lịch sử của đúng tài khoản này
+const showMessage = (message) => {
+    const p = document.createElement("p");
+    p.textContent = message;
+    allContent[0].appendChild(p);
 }
 
+const getData = async() => {
+    const account = getAccount();
+    if(!account) return showMessage("Bạn cần nhập tài khoản để xem lịch sử.");
 
-// post data
-const postData = async() => {
-    const url = "http://localhost:5500/history.html"
-    const res = await fetch(url,{
+    const res = await fetch("/history",{
         method: 'POST',
         headers: {
             'Content-Type' : 'application/json'
         },
-        body: JSON.stringify({
-            id: {
-                "username":localStorage.getItem("username"),
-                "password":localStorage.getItem("password")
-            }
-        })
+        body: JSON.stringify({id: account})
     })
+    if(!res.ok) return showMessage("Không tải được lịch sử, hãy thử lại sau.");
+    responseData = await res.json();
+    if(responseData.length === 0) showMessage("Bạn chưa làm bài quiz nào.");
 }
 
-// post and get data
-await postData();
 await getData();
 
 
@@ -178,4 +173,4 @@ const renderData = () => {
 
 
 
-renderData();
+if(responseData?.length) renderData();

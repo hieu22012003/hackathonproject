@@ -1,17 +1,9 @@
 import { askCoze, askGemini } from "./ai.js";
+import { getAccount } from "./account.js";
 import { isQuestionCorrect } from "./scoring.js";
 
-let check = localStorage.getItem("check");
 let userQues = "";
-if(check == null){
-    const username = prompt("nhap username: ")
-    const password = prompt("nhap password: ")
-    const Email = prompt("Nhap email")
-    localStorage.setItem("username",username);
-    localStorage.setItem("password",password);
-    localStorage.setItem("email",Email)
-    localStorage.setItem("check",true);
-}
+getAccount(); // hỏi tài khoản ngay khi mở trang
 
 
 
@@ -83,6 +75,8 @@ async function run() {
 
 
     async function postData(quizData,score,correctQuestion,totalQuestions,userQues,content,trueFalse){
+        const account = getAccount();
+        if(!account) return; // bỏ qua đăng nhập thì không lưu lịch sử
         const url = "http://localhost:5500/quiz.html";
         const res = await fetch(url,{
             method: 'POST',
@@ -92,11 +86,7 @@ async function run() {
             // convert json to string
             body: JSON.stringify({
                 data: {
-                    id: {
-                        "username":localStorage.getItem("username"),
-                        "password":localStorage.getItem("password"),
-                        "email": localStorage.getItem('email')
-                    },
+                    id: account,
                     User_Data: quizData,
                     User_Score: score,
                     User_Correct: correctQuestion,

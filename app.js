@@ -77,14 +77,21 @@ const safe = (handler) => async (req,res) => {
 }
 
 
+// tài khoản gửi kèm trong mỗi request, không lưu chung trên server
+const readAccount = (id) => {
+    if(!isText(id?.username) || !isText(id?.password)) return null;
+    return {username: id.username,password: id.password,email: isText(id.email) ? id.email : ''};
+}
+
+
 // get request from quiz.html
 app.post('/quiz.html',safe(async (req,res) => {
 
     //get req data
     const userReqBack = req.body.data;
-    const username = userReqBack.id.username;
-    const password = userReqBack.id.password;
-    const email = userReqBack.id.email;
+    const account = readAccount(userReqBack?.id);
+    if(!account) return res.status(400).send({error: 'Thiếu tên đăng nhập hoặc mật khẩu'});
+    const {username,password,email} = account;
     const userData = userReqBack.User_Data;
     const correctAns = userReqBack.User_Correct;
     const totalQues = userReqBack.User_Total;
@@ -93,8 +100,6 @@ app.post('/quiz.html',safe(async (req,res) => {
     const AI_Res = userReqBack.AI_res;
     const trueFalse = userReqBack.True_False;
 
-
-    console.log(userReqBack);
 
     let checkUser = await findUser(username,password);
 
@@ -117,20 +122,11 @@ app.post('/quiz.html',safe(async (req,res) => {
 
 
 
-// get username and pass
-let reqDataBack2;
-app.post('/history.html', (req,res) => {
-    res.send('<h1>hello</h1>');
-    reqDataBack2 = req.body.id;
-    console.log(reqDataBack2)
-})
-
-
 //send user data back
-app.get('/history',safe(async (req,res) => {
-    if(typeof reqDataBack2 == "undefined")return;
-    const username = reqDataBack2.username;
-    const password = reqDataBack2.password;
+app.post('/history',safe(async (req,res) => {
+    const account = readAccount(req.body.id);
+    if(!account) return res.status(400).send({error: 'Thiếu tên đăng nhập hoặc mật khẩu'});
+    const {username,password} = account;
     const scoreByPercent = []
 
     // check if user exit
@@ -166,9 +162,12 @@ app.get('/history.html/:id',async(req,res) => {
 
 
 //get single history id
-app.get('/history.html/:id/singleid',safe(async(req,res) => {
-    const id = req.params.id
-    const data = await findDataId(id);
+app.post('/history.html/:id/singleid',safe(async(req,res) => {
+    const account = readAccount(req.body.id);
+    const personId = account ? await findUser(account.username,account.password) : -1;
+    const data = personId !== -1 && /^\d{1,9}$/.test(req.params.id)
+        ? await findDataId(req.params.id,personId) : [];
+    if(data.length === 0) return res.status(404).send({error: 'Không tìm thấy bài làm'});
     res.status(200).send(data)
 }))
 
