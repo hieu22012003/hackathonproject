@@ -4,7 +4,7 @@ import { fileURLToPath } from 'url';
 import {findUser,findUserData,addNewData,createUser, findDataId, findColumnPerson}from './backjs/main.js'
 import { percentScore } from './backjs/caculator.js';
 import { sendEmail } from './backjs/email.js';
-import { askGemini, askCoze } from './backjs/ai.js';
+import { askClaude, createQuiz } from './backjs/ai.js';
 const app = express()
 
 const __filename = fileURLToPath(import.meta.url)
@@ -40,29 +40,28 @@ const isText = (value) => typeof value === 'string' && value.trim() !== '';
 
 const sendAI = async (res,ask) => {
     try {
-        res.status(200).send({text: await ask()});
+        res.status(200).send({result: await ask()});
     } catch (error) {
         console.error('AI error:',error.message);
         res.status(502).send({error: error.message});
     }
 }
 
-app.post('/api/gemini',(req,res) => {
-    const {message,history = [],config = {}} = req.body;
+app.post('/api/chat',(req,res) => {
+    const {message,history = []} = req.body;
     const validHistory = Array.isArray(history) &&
-        history.every(item => ['user','model'].includes(item?.role) && isText(item.text));
+        history.every(item => ['user','assistant'].includes(item?.role) && isText(item.content));
     if(!isText(message) || !validHistory){
         return res.status(400).send({error: 'Nội dung gửi lên không hợp lệ'});
     }
-    sendAI(res,() => askGemini({message,history,config: config || {}}));
+    sendAI(res,() => askClaude(message,history.map(({role,content}) => ({role,content}))));
 })
 
-app.post('/api/coze',(req,res) => {
+app.post('/api/quiz',(req,res) => {
     const {message} = req.body;
     if(!isText(message)) return res.status(400).send({error: 'Nội dung gửi lên không hợp lệ'});
-    sendAI(res,() => askCoze(message));
+    sendAI(res,() => createQuiz(message));
 })
-
 
 
 
